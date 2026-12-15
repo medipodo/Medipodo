@@ -12,7 +12,7 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Check Supabase REST API
+      - name: Run a harmless database read
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
@@ -24,8 +24,9 @@ jobs:
           fi
           curl --fail --silent --show-error \
             --retry 3 --retry-delay 5 \
-            "$SUPABASE_URL/rest/v1/" \
+            -X POST "$SUPABASE_URL/rest/v1/rpc/keepalive_ping" \
             -H "apikey: $SUPABASE_ANON_KEY" \
             -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
-            -o /dev/null
-          echo "Supabase REST API responded successfully."
+            -H "Content-Type: application/json" \
+            -d '{}'
+          echo "Supabase database read completed successfully."
