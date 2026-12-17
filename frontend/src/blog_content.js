@@ -10,7 +10,7 @@ export const enrichedBlogPosts = [
     title: 'Ayak Derisinde Kalınlaşma (Hiperkeratoz) Neden Olur?',
     slug: 'ayak-derisinde-kalinlasma-hiperkeratoz',
     excerpt: 'Ayak derisinde kalınlaşma ve hiperkeratoz neden oluşur? Basınç, sürtünme, ayakkabı seçimi ve podolojik bakım hakkında anlaşılır rehber.',
-    image: '/blog-images/nasir-tekrar/ankara-nasir-tedavisi.webp',
+    image: '/images/blog/ayak-derisinde-kalinlasma-hiperkeratoz.webp',
     date: '17 Aralık 2026',
     updatedAt: '2026-12-17',
     readTime: '7 dk',
