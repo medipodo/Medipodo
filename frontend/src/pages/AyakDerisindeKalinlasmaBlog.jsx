@@ -105,7 +105,7 @@ const AyakDerisindeKalinlasmaBlog = () => {
           <div className="max-w-4xl mx-auto">
             <figure className="mb-9 overflow-hidden rounded-2xl shadow-sm">
               <img
-                src="/images/blog/ayak-derisinde-kalinlasma/ayak-derisinde-kalinlasma-hiperkeratoz.webp"
+                src="/images/blog/ayak-derisinde-kalinlasma-hiperkeratoz.webp"
                 alt="Hiperkeratoz nedeniyle topuk derisinde kuruluk ve kalınlaşma"
                 className="w-full h-auto object-cover"
                 width="1400"
