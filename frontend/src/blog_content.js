@@ -153,7 +153,7 @@ export const enrichedBlogPosts = [
     title: 'Nasır Neden Sürekli Tekrarlar? Kalıcı Çözüm İçin Bilmeniz Gerekenler',
     slug: 'nasir-neden-tekrar-eder',
     excerpt: 'Nasır temizlendiği halde tekrar mı çıkıyor? Gerçek sebebi ve kalıcı çözüm yollarını öğrenin. Basış bozukluğu ve ayakkabı etkisini keşfedin.',
-    image: '/blog-images/nasir-tekrar/ankara-nasir-tedavisi.webp',
+    image: '/images/blog/ayak-derisinde-kalinlasma/ayak-derisinde-kalinlasma-hiperkeratoz.webp',
     date: '20 Şubat 2026',
     updatedAt: '2026-02-20',
     readTime: '8 dk',
