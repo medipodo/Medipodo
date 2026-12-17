@@ -103,6 +103,17 @@ const AyakDerisindeKalinlasmaBlog = () => {
 
         <div className="container mx-auto px-4 py-12">
           <div className="max-w-4xl mx-auto">
+            <figure className="mb-9 overflow-hidden rounded-2xl shadow-sm">
+              <img
+                src="/images/blog/ayak-derisinde-kalinlasma/ayak-derisinde-kalinlasma-hiperkeratoz.webp"
+                alt="Hiperkeratoz nedeniyle topuk derisinde kuruluk ve kalınlaşma"
+                className="w-full h-auto object-cover"
+                width="1400"
+                height="800"
+                fetchPriority="high"
+              />
+            </figure>
+
             <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 mb-9">
               <p className="font-semibold text-blue-950 mb-3">Kısaca: Ayak derisi neden kalınlaşır?</p>
               <p className="text-gray-700 leading-relaxed">
