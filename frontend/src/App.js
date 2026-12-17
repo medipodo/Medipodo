@@ -38,6 +38,7 @@ import AyakMantariBelirtileriBlog from './pages/AyakMantariBelirtileriBlog';
 import AyakMantariEvdeTedaviBlog from './pages/AyakMantariEvdeTedaviBlog';
 import BaglicaPodologFiyatlari from './pages/BaglicaPodologFiyatlari';
 import NasirNedenTekrarlarBlog from './pages/NasirNedenTekrarlarBlog';
+import AyakDerisindeKalinlasmaBlog from './pages/AyakDerisindeKalinlasmaBlog';
 import NasirdaSiyahNoktalarBlog from './pages/NasirdaSiyahNoktalarBlog';
 import BatikTirnakEvdeBlog from './pages/BatikTirnakEvdeBlog';
 import AyaktaKizariklikBlog from './pages/AyaktaKizariklikBlog';
@@ -111,6 +112,7 @@ function AppContent() {
         <Route path="/blog/ayak-mantari-evde-tedavi-edilir-mi" element={<AyakMantariEvdeTedaviBlog />} />
         <Route path="/baglica-podolog-fiyatlari" element={<BaglicaPodologFiyatlari />} />
         <Route path="/blog/nasir-neden-tekrar-eder" element={<NasirNedenTekrarlarBlog />} />
+        <Route path="/blog/ayak-derisinde-kalinlasma-hiperkeratoz" element={<AyakDerisindeKalinlasmaBlog />} />
         <Route path="/blog/nasirda-siyah-noktalar" element={<NasirdaSiyahNoktalarBlog />} />
         <Route path="/blog/batik-tirnak-evde-nasil-rahatlatilir" element={<BatikTirnakEvdeBlog />} />
         <Route path="/blog/ayakta-kizariklik-neden-olur" element={<AyaktaKizariklikBlog />} />
