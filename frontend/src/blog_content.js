@@ -162,6 +162,20 @@ export const enrichedBlogPosts = [
     content: 'Özel blog sayfası: /blog/nasir-neden-tekrar-eder'
   },
   {
+    id: 'ayak-derisinde-kalinlasma-hiperkeratoz',
+    title: 'Ayak Derisinde Kalınlaşma (Hiperkeratoz) Neden Olur?',
+    slug: 'ayak-derisinde-kalinlasma-hiperkeratoz',
+    excerpt: 'Ayak derisinde kalınlaşma ve hiperkeratoz neden oluşur? Basınç, sürtünme, ayakkabı seçimi ve podolojik bakım hakkında anlaşılır rehber.',
+    image: '/images/blog/ayak-derisinde-kalinlasma/ayak-derisi-kalinlasmasi.webp',
+    date: '17 Aralık 2026',
+    updatedAt: '2026-12-17',
+    readTime: '7 dk',
+    author: 'Podolog Serdar Ceylan',
+    tags: ['Hiperkeratoz', 'Ayak Derisinde Kalınlaşma', 'Nasır', 'Ayak Sağlığı', 'Ankara Podolog'],
+    content: 'Özel blog sayfası: /blog/ayak-derisinde-kalinlasma-hiperkeratoz',
+    customUrl: '/blog/ayak-derisinde-kalinlasma-hiperkeratoz'
+  },
+  {
     id: 'baglica-podolog-fiyatlari',
     title: 'Bağlıca Podolog Fiyatları 2026 (Güncel Liste)',
     slug: 'baglica-podolog-fiyatlari',
