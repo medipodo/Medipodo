@@ -125,15 +125,24 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api/crm`;
 
 async function apiFetch(path, options = {}) {
+  const token = sessionStorage.getItem('medipodo_crm_token');
   const res = await fetch(`${API}${path}`, {
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
     ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers || {}),
+    },
   });
   if (!res.ok) {
     let msg = `İstek başarısız (${res.status})`;
     try {
       const data = await res.json();
       if (data?.detail) msg = data.detail;
+      if (res.status === 401) {
+        sessionStorage.removeItem('medipodo_crm_token');
+        window.location.reload();
+      }
     } catch (_) {
       /* ignore */
     }
@@ -1491,4 +1500,81 @@ const initials = (name) =>
     .map((s) => s[0]?.toUpperCase())
     .join('');
 
-export default CRM;
+const CRMLoginGate = () => {
+  const [authenticated, setAuthenticated] = useState(
+    () => Boolean(sessionStorage.getItem('medipodo_crm_token'))
+  );
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleLogin = async (event) => {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch(`${API}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.detail || 'Giriş yapılamadı.');
+      sessionStorage.setItem('medipodo_crm_token', data.access_token);
+      setPassword('');
+      setAuthenticated(true);
+    } catch (err) {
+      setError(err.message || 'Giriş yapılamadı.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleLogout = () => {
+    sessionStorage.removeItem('medipodo_crm_token');
+    setAuthenticated(false);
+  };
+
+  if (!authenticated) {
+    return (
+      <div className="min-h-screen bg-slate-100 flex items-center justify-center p-5">
+        <form onSubmit={handleLogin} className="w-full max-w-sm bg-white rounded-2xl shadow-lg border border-slate-200 p-8">
+          <div className="w-12 h-12 rounded-xl bg-blue-900 text-white flex items-center justify-center mx-auto mb-5">
+            <Stethoscope size={24} />
+          </div>
+          <h1 className="text-xl font-bold text-slate-900 text-center">Medipodo CRM</h1>
+          <p className="text-sm text-slate-500 text-center mt-1 mb-6">Yönetim paneline devam etmek için şifrenizi girin.</p>
+          <label htmlFor="crm-admin-password" className="block text-sm font-medium text-slate-700 mb-2">Yönetici şifresi</label>
+          <input
+            id="crm-admin-password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            className="w-full h-11 rounded-lg border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-blue-500"
+            required
+          />
+          {error && <p className="text-sm text-red-600 mt-3" role="alert">{error}</p>}
+          <button type="submit" disabled={busy || !password} className="w-full h-11 mt-5 rounded-lg bg-blue-900 hover:bg-blue-800 text-white font-semibold disabled:opacity-60">
+            {busy ? 'Kontrol ediliyor…' : 'Giriş yap'}
+          </button>
+        </form>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={handleLogout}
+        className="fixed top-3 right-4 z-[100] rounded-lg border border-slate-200 bg-white/95 px-3 py-2 text-xs font-semibold text-slate-700 shadow hover:bg-slate-50"
+      >
+        Çıkış yap
+      </button>
+      <CRM />
+    </>
+  );
+};
+
+export default CRMLoginGate;
