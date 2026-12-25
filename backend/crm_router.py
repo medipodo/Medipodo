@@ -19,7 +19,11 @@ from that:
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+import os
+import secrets
+from datetime import datetime, timedelta, timezone
+
+import jwt
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -37,28 +41,47 @@ from supabase_service import (
 logger = logging.getLogger("medipodo.crm")
 
 # ---------------------------------------------------------------------------
-# Auth seam — intentionally a no-op today
+# Shared-password authentication
 # ---------------------------------------------------------------------------
+auth_router = APIRouter(prefix="/api/crm/auth", tags=["crm-auth"])
 
-def require_admin(_request: Request) -> None:
-    """
-    Authentication seam for the CRM.
 
-    Currently a no-op: the CRM is exposed openly inside the trust boundary and
-    protected at the edge (reverse proxy / VPN / IP allow-list). See
-    `CRM_PROTECTION.md` for proxy configs.
+class AdminLogin(BaseModel):
+    password: str
 
-    To switch to in-app auth later, replace the body of this function with a
-    single check, e.g.:
 
-        token = request.headers.get("authorization", "").removeprefix("Bearer ")
-        if not is_valid_admin_token(token):
-            raise HTTPException(status_code=401, detail="Unauthorized")
+@auth_router.post("/login")
+async def crm_admin_login(payload: AdminLogin):
+    admin_password = os.environ.get("CRM_ADMIN_PASSWORD")
+    session_secret = os.environ.get("CRM_SESSION_SECRET")
+    if not admin_password or not session_secret:
+        logger.error("CRM authentication environment variables are not configured")
+        raise HTTPException(status_code=503, detail="CRM giriş sistemi henüz yapılandırılmadı.")
+    if not secrets.compare_digest(payload.password, admin_password):
+        raise HTTPException(status_code=401, detail="Şifre hatalı.")
+    token = jwt.encode(
+        {"sub": "crm-admin", "exp": datetime.now(timezone.utc) + timedelta(hours=12)},
+        session_secret,
+        algorithm="HS256",
+    )
+    return {"access_token": token, "token_type": "bearer", "expires_in": 43200}
 
-    Every CRM endpoint already depends on this function via `Depends`, so no
-    route handler signatures need to change.
-    """
-    return None
+
+def require_admin(request: Request) -> None:
+    """Validate the signed bearer token for every protected CRM endpoint."""
+    session_secret = os.environ.get("CRM_SESSION_SECRET")
+    if not session_secret:
+        raise HTTPException(status_code=503, detail="CRM giriş sistemi henüz yapılandırılmadı.")
+    authorization = request.headers.get("authorization", "")
+    scheme, _, token = authorization.partition(" ")
+    if scheme.lower() != "bearer" or not token:
+        raise HTTPException(status_code=401, detail="Oturum açmanız gerekiyor.")
+    try:
+        claims = jwt.decode(token, session_secret, algorithms=["HS256"])
+        if claims.get("sub") != "crm-admin":
+            raise jwt.InvalidTokenError("Invalid subject")
+    except jwt.PyJWTError:
+        raise HTTPException(status_code=401, detail="Oturum süresi doldu. Yeniden giriş yapın.")
 
 
 # ---------------------------------------------------------------------------
