@@ -312,7 +312,8 @@ async def create_assessment_request(
 # App wiring
 # ---------------------------------------------------------------------------
 app.include_router(api_router)
-app.include_router(crm_router)  # /api/crm/* — guard at the proxy or in `require_admin`
+app.include_router(crm_router.auth_router)  # Public login endpoint; protected CRM router follows
+app.include_router(crm_router.router)
 app.add_middleware(SlowAPIMiddleware)
 app.add_middleware(
     CORSMiddleware,
