@@ -25,7 +25,7 @@ from supabase_service import (
     upload_image,
 )
 
-from crm_router import router as crm_router
+from crm_router import auth_router as crm_auth_router, router as crm_router
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / ".env")
@@ -312,8 +312,8 @@ async def create_assessment_request(
 # App wiring
 # ---------------------------------------------------------------------------
 app.include_router(api_router)
-app.include_router(crm_router.auth_router)  # Public login endpoint; protected CRM router follows
-app.include_router(crm_router.router)
+app.include_router(crm_auth_router)  # Public login endpoint
+app.include_router(crm_router)  # Protected CRM endpoints
 app.add_middleware(SlowAPIMiddleware)
 app.add_middleware(
     CORSMiddleware,
