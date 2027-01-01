@@ -21,6 +21,8 @@ from __future__ import annotations
 import logging
 import os
 import secrets
+from threading import Lock
+from time import monotonic
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -50,15 +52,88 @@ class AdminLogin(BaseModel):
     password: str
 
 
+# Per-process, per-client-IP lockout. Kept local so no database/schema changes
+# are needed. A shared store is required if the service runs multiple workers.
+_LOGIN_FAILURE_LIMIT = 7
+_LOGIN_LOCK_SECONDS = 10 * 60
+_LOGIN_WINDOW_SECONDS = 10 * 60
+_login_attempts: dict[str, dict[str, float | int]] = {}
+_login_attempts_lock = Lock()
+
+
+def _login_client_ip(request: Request) -> str:
+    # Render terminates the public connection and forwards the client address.
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if forwarded:
+        return forwarded.split(",", 1)[0].strip()[:64]
+    if request.client and request.client.host:
+        return request.client.host[:64]
+    return "unknown"
+
+
+def _login_lock_remaining(client_ip: str) -> int:
+    now = monotonic()
+    with _login_attempts_lock:
+        state = _login_attempts.get(client_ip)
+        if not state:
+            return 0
+        locked_until = float(state.get("locked_until", 0))
+        if locked_until > now:
+            return max(1, int(locked_until - now + 0.999))
+        if locked_until:
+            _login_attempts.pop(client_ip, None)
+        return 0
+
+
+def _record_failed_login(client_ip: str) -> int:
+    now = monotonic()
+    with _login_attempts_lock:
+        # Remove expired entries to keep this small in a long-running process.
+        for ip, state in list(_login_attempts.items()):
+            locked_until = float(state.get("locked_until", 0))
+            window_started = float(state.get("window_started", now))
+            if (locked_until and locked_until <= now) or (
+                not locked_until and now - window_started >= _LOGIN_WINDOW_SECONDS
+            ):
+                _login_attempts.pop(ip, None)
+
+        state = _login_attempts.get(client_ip)
+        if not state or now - float(state.get("window_started", now)) >= _LOGIN_WINDOW_SECONDS:
+            state = {"count": 0, "window_started": now, "locked_until": 0}
+        state["count"] = int(state["count"]) + 1
+        if int(state["count"]) >= _LOGIN_FAILURE_LIMIT:
+            state["locked_until"] = now + _LOGIN_LOCK_SECONDS
+        _login_attempts[client_ip] = state
+        locked_until = float(state["locked_until"])
+        return max(0, int(locked_until - now + 0.999)) if locked_until else 0
+
+
 @auth_router.post("/login")
-async def crm_admin_login(payload: AdminLogin):
+async def crm_admin_login(payload: AdminLogin, request: Request):
     admin_password = os.environ.get("CRM_ADMIN_PASSWORD")
     session_secret = os.environ.get("CRM_SESSION_SECRET")
     if not admin_password or not session_secret:
         logger.error("CRM authentication environment variables are not configured")
         raise HTTPException(status_code=503, detail="CRM giriş sistemi henüz yapılandırılmadı.")
+    client_ip = _login_client_ip(request)
+    remaining = _login_lock_remaining(client_ip)
+    if remaining:
+        raise HTTPException(
+            status_code=429,
+            detail="Çok fazla hatalı giriş denemesi. 10 dakika sonra tekrar deneyin.",
+            headers={"Retry-After": str(remaining)},
+        )
     if not secrets.compare_digest(payload.password, admin_password):
+        remaining = _record_failed_login(client_ip)
+        if remaining:
+            raise HTTPException(
+                status_code=429,
+                detail="7 hatalı giriş denemesi nedeniyle giriş 10 dakika kilitlendi.",
+                headers={"Retry-After": str(remaining)},
+            )
         raise HTTPException(status_code=401, detail="Şifre hatalı.")
+    with _login_attempts_lock:
+        _login_attempts.pop(client_ip, None)
     token = jwt.encode(
         {"sub": "crm-admin", "exp": datetime.now(timezone.utc) + timedelta(hours=12)},
         session_secret,
