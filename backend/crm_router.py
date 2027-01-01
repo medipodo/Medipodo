@@ -54,7 +54,7 @@ class AdminLogin(BaseModel):
 
 # Per-process, per-client-IP lockout. Kept local so no database/schema changes
 # are needed. A shared store is required if the service runs multiple workers.
-_LOGIN_FAILURE_LIMIT = 5
+_LOGIN_FAILURE_LIMIT = 7
 _LOGIN_LOCK_SECONDS = 10 * 60
 _LOGIN_WINDOW_SECONDS = 10 * 60
 _login_attempts: dict[str, dict[str, float | int]] = {}
@@ -128,7 +128,7 @@ async def crm_admin_login(payload: AdminLogin, request: Request):
         if remaining:
             raise HTTPException(
                 status_code=429,
-                detail="5 hatalı giriş denemesi nedeniyle giriş 10 dakika kilitlendi.",
+                detail="7 hatalı giriş denemesi nedeniyle giriş 10 dakika kilitlendi.",
                 headers={"Retry-After": str(remaining)},
             )
         raise HTTPException(status_code=401, detail="Şifre hatalı.")
